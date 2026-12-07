@@ -2,7 +2,7 @@
 Actor: Клиент в Mobile App
 Command: CreateOperation
 Domain Event: OperationCreated
-Policy: Core Banking холдирует средства и проверяет клиента в Scoring
+Policy: Core Banking холдирует средства и проверяет клиента в Scoring. Лента уведомление сохраняет данные операции 
 
 Ш2
 Actor: Core Banking
