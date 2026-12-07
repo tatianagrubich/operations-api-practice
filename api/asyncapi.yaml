@@ -1,0 +1,85 @@
+asyncapi: '3.0.0'
+
+info:
+
+  title: Posting events
+
+  version: '1.0.0'
+
+channels:
+
+  posting.events:
+
+    address: posting.events
+
+    messages:
+
+      OrderLifecycleEvent:
+
+        $ref: '#/components/messages/PostingEvent'
+
+operations:
+
+  publishPostingEvent:
+
+    action: send
+
+    channel: { $ref: '#/channels/posting.events' }
+
+  consumeForOperations:
+
+    action: receive
+
+    channel: { $ref: '#/channels/posting.events' }
+
+  consumeForAccount:
+
+    action: receive
+
+    channel: { $ref: '#/channels/posting.events' }
+
+components:
+
+  messages:
+
+    PostingEvent:
+
+      x-kafka-key: "operationId"
+
+      headers:
+
+        required: [eventId, traceId, occurredAt]
+
+        properties:
+
+          eventId: { type: string, format: uuid }
+
+      payload:
+
+        required: [eventId, eventType, operationId, postingId, status]
+
+        properties:
+
+          eventId: { type: string, format: uuid }
+
+          eventType:
+
+            type: string
+
+            enum:
+
+              - PostingCreated
+              - PostingFinished
+              - PostingCancelled
+
+
+          postingId: { type: string, format: uuid }
+
+          operationId: { type: string, format: uuid }
+
+          status: { type: string, enum: [HOLD, SETTLED] }
+
+          conversationRate: { $ref: "#/components/schemas/ConversationRateDto" }
+
+          timestamp: { type: string, format: date-time }
+
