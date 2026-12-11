@@ -1,0 +1,70 @@
+asyncapi: 2.6.0
+info:
+  title: Operations Lifecycle Events API (DRAFT)
+  version: 0.9.0-draft
+  description: Черновой контракт интеграции Ленты операций и мобильного приложения для архитектурного ревью.
+channels:
+  mobile.requests:
+    publish:
+      operationId: sendOperationSyncRequest
+      summary: Публикация запроса от Mobile App с синхронным ожиданием ответа
+      message:
+        $ref: '#/components/messages/OperationDraftMessage'
+  operations.lifecycle.events:
+    subscribe:
+      operationId: onOperationStatusChanged
+      message:
+        $ref: '#/components/messages/OperationDraftMessage'
+components:
+  messages:
+    OperationDraftMessage:
+      summary: Событие изменения статуса операции (черновик)
+      headers:
+        type: object
+        required: [eventId, replyToTopic, syncTimeoutMs]
+        properties:
+          eventId:
+            type: string
+            format: uuid
+          replyToTopic:
+            type: string
+            default: "mobile.sync.responses"
+            description: Топик, в который консьюмер обязан вернуть ответ для разблокировки UI мобильного клиента.
+          syncTimeoutMs:
+            type: integer
+            default: 5000
+            description: Время блокирующего ожидания ответа клиентом в миллисекундах.
+      payload:
+        type: object
+        required: [eventId, accountId, status, amount, timestamp, customerFullProfile]
+        properties:
+          eventId:
+            type: string
+            format: uuid
+          accountId:
+            type: string
+            description: Номер счёта клиента.
+          status:
+            type: string
+          amount:
+            type: number
+          timestamp:
+            type: string
+          customerFullProfile:
+            type: object
+            description: Полный профиль клиента со всей историей верификаций, адресами и списком всех карт.
+            properties:
+              fullName:
+                type: string
+              passportData:
+                type: string
+              registrationAddress:
+                type: string
+              kycVerificationHistory:
+                type: array
+                items:
+                  type: object
+              linkedCards:
+                type: array
+                items:
+                  type: object
